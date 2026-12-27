@@ -22,6 +22,20 @@ dependencies {
 }
 ```
 
+### Java version compatibility
+
+On a JDK newer than the parser supports, the processor prints a compatibility
+note. To hide just this note, pass `-Adynamicproxy.suppressVersionWarning=true`
+to `javac`, or configure Gradle:
+
+```groovy
+tasks.withType(JavaCompile).configureEach {
+    options.compilerArgs += ['-Adynamicproxy.suppressVersionWarning=true']
+}
+```
+
+This does not enable newer Java syntax or suppress parsing errors.
+
 ## Example
 
 ### Interface
