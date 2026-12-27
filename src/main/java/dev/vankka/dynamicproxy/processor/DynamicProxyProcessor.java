@@ -46,6 +46,7 @@ import javax.annotation.processing.AbstractProcessor;
 import javax.annotation.processing.ProcessingEnvironment;
 import javax.annotation.processing.RoundEnvironment;
 import javax.annotation.processing.SupportedAnnotationTypes;
+import javax.annotation.processing.SupportedOptions;
 import javax.lang.model.SourceVersion;
 import javax.lang.model.element.Element;
 import javax.lang.model.element.ElementKind;
@@ -63,9 +64,11 @@ import java.util.Set;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Predicate;
 
+@SupportedOptions(DynamicProxyProcessor.SUPPRESS_VERSION_WARNING)
 @SupportedAnnotationTypes("dev.vankka.dynamicproxy.processor.Proxy")
 public class DynamicProxyProcessor extends AbstractProcessor {
 
+    static final String SUPPRESS_VERSION_WARNING = "dynamicproxy.suppressVersionWarning";
     private static final String DYNAMIC_PROXY_CLASS_NAME = DynamicProxy.class.getName();
 
     @Override
@@ -83,6 +86,10 @@ public class DynamicProxyProcessor extends AbstractProcessor {
         if (version.ordinal() < minimumVersion.ordinal()) {
             return minimumVersion;
         } else if (version.ordinal() > maximumVersion.ordinal()) {
+            if (Boolean.parseBoolean(processingEnv.getOptions().get(SUPPRESS_VERSION_WARNING))) {
+                return version;
+            }
+
             // Better warning
             this.processingEnv.getMessager().printMessage(
                     Diagnostic.Kind.NOTE,
